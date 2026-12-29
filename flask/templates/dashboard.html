@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Library portal{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+{% if data.sample %}<p class="notice">Showing sample data, not live records.</p>{% endif %}
+
+<section class="kpis">
+  {% for label, value in data.kpis.items() %}
+  <div class="kpi {% if label == 'Overdue books' and value > 0 %}alert{% endif %}">
+    <span>{{ label }}</span><b>{{ value }}</b>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="charts">
+  {% for id, title in [('category','Books by category'), ('status','Borrowings by status'),
+                       ('top','Top 10 most borrowed titles'), ('monthly','Monthly borrowing trend')] %}
+  <article>
+    <h2>{{ title }}</h2>
+    <div class="chart"><canvas id="{{ id }}" role="img" aria-label="{{ title }}"></canvas></div>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script id="chart-data" type="application/json">{{ data.charts|tojson }}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
