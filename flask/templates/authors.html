@@ -2,29 +2,55 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Members</title>
+    <title>Authors</title>
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
-    <h2>Authors</h2>
-    <table id="profileTable" class="display" border="1" cellpadding="6" cellspacing="0">
-        <thead>
-            <tr>
-                <th>author_name</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for a in authors %}
-            <tr>
-                <td>{{ a.author_name }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-
+    <div class="card p-4 m-4">
+        <h2>Authors</h2>
+        <div class="card p-4 mb-4">
+            <h5>Create or Update Author</h5>
+            <form method="post" action="{{ url_for('cu_author') }}" class="row g-3" id="authorForm">
+                <div class="col-md-2">
+                <label class="form-label">Author Name</label>
+                <input type="text" name="author_name" id="author_name" class="form-control" required>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Confirm</button>
+                </div>
+            </form>
+        </div>
+        <div>
+            <table id="profileTable" class="table table-striped w-100" cellpadding="6" cellspacing="0" border="1">
+                <thead>
+                    <tr>
+                        <th>author_name</th>
+                        <th>actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in authors %}
+                    <tr>
+                        <td>{{ a.author_name }}</td>
+                        <td class="text-nowrap">
+                            <button type="button" class="btn btn-sm btn-primary" onclick='editAuthor({{ a | tojson }})'>Edit</button>
+                            <form method="post" action="{{ url_for('delete_author') }}" class="d-inline"
+                                onsubmit="return confirm('Delete this author?');">
+                            <input type="hidden" name="author_id" value="{{ a.author_id }}">
+                            <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
     <script>
         $(document).ready(function () {
             $('#profileTable').DataTable({
