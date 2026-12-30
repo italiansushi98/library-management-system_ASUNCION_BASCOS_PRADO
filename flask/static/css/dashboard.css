@@ -1,0 +1,15 @@
+.kpi-value {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #191919;
+}
+
+.kpi-alert {
+    border-left: 4px solid #dc3c3d;
+}
+
+/* Chart.js sizes itself to this box */
+.chart-box {
+    position: relative;
+    height: 320px;
+}
