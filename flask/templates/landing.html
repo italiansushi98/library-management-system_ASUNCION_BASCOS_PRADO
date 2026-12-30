@@ -1,11 +1,21 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Library Management and Circulation</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Library Management and Circulation</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
 <body class="public">
-<main>
-<section class="hero"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 6h6v22H5zM13 10h6v18h-6zM21.5 8l6-1.5 4 20-6 1.5zM2 31h30"/></svg>
-<h1>Library Management and Circulation</h1>
-<p>Find a book, borrow it, bring it back. Behind the scenes, the library keeps its catalogue tidy, members organized, and records accurate.</p><a class="btn" href="{{ url_for('login') }}">Login</a></section>
-</main>
-</body></html>
+  <main>
+    <section class="hero">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M5 6h6v22H5zM13 10h6v18h-6zM21.5 8l6-1.5 4 20-6 1.5zM2 31h30"/>
+      </svg>
+      <h1>Library Management and Circulation</h1>
+      <p>Find a book, borrow it, bring it back. Behind the scenes, the library keeps its catalogue tidy, members organized, and records accurate.</p>
+      <a class="btn" href="{{ url_for('login') }}">Login</a>
+    </section>
+  </main>
+</body>
+</html>
