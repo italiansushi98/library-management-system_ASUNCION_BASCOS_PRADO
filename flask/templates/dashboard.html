@@ -30,6 +30,7 @@
                 {% if session.get('name') %}
                 <span class="navbar-text me-3">{{ session.get('name') }}{% if session.get('role') %} ({{ session.get('role') }}){% endif %}</span>
                 {% endif %}
+                {% if has_role('admin') %}<a class="btn btn-outline-light btn-sm me-2" href="{{ url_for('users') }}">Users</a>{% endif %}
                 {% if 'logout' in nav_endpoints %}
                 <a class="btn btn-outline-light btn-sm" href="{{ url_for('logout') }}">Logout</a>
                 {% endif %}
