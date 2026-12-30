@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reports</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/dashboard.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark d-print-none">
+        <div class="container-fluid px-4">
+            <span class="navbar-brand">Library Management</span>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    {# A link shows up only once its route exists in web.py #}
+                    {% for endpoint, label in [('dashboard', 'Dashboard'), ('books', 'Books'), ('authors', 'Authors'),
+                                               ('categories', 'Categories'), ('members', 'Members'),
+                                               ('borrowings', 'Borrowings'), ('search', 'Search'), ('reports', 'Reports')] %}
+                        {% if endpoint in nav_endpoints %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint == endpoint %}active{% endif %}" href="{{ url_for(endpoint) }}">{{ label }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+                {% if session.get('name') %}
+                <span class="navbar-text me-3">{{ session.get('name') }}{% if session.get('role') %} ({{ session.get('role') }}){% endif %}</span>
+                {% endif %}
+                {% if 'logout' in nav_endpoints %}
+                <a class="btn btn-outline-light btn-sm" href="{{ url_for('logout') }}">Logout</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid p-4">
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="alert alert-{{ category }} d-print-none">{{ message }}</div>
+        {% endfor %}
+
+        <form method="get" class="row g-3 align-items-end mb-4 d-print-none">
+            <div class="col-md-3">
+                <label for="type" class="form-label">Report</label>
+                <select name="type" id="type" class="form-select">
+                    {% for key, report in reports.items() %}
+                    <option value="{{ key }}" {{ 'selected' if key == kind }}>{{ report[0] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="from" class="form-label">Borrowed from</label>
+                <input type="date" name="from" id="from" class="form-control" value="{{ request.args.get('from', '') }}">
+            </div>
+            <div class="col-md-3">
+                <label for="to" class="form-label">To</label>
+                <input type="date" name="to" id="to" class="form-control" value="{{ request.args.get('to', '') }}">
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary">Show report</button>
+                <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print / Save as PDF</button>
+            </div>
+        </form>
+
+        <div class="card p-3">
+            <h2>{{ reports[kind][0] }}</h2>
+            <p class="text-secondary">Library Management and Circulation<br>
+            Generated: {{ generated }}<br>
+            Borrowed from {{ request.args.get('from') or 'the first record' }} to {{ request.args.get('to') or 'the latest record' }}</p>
+            {% if rows %}
+            <table class="table table-bordered table-striped">
+                <thead><tr>{% for key, label in reports[kind][1] %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>{% for key, label in reports[kind][1] %}<td>{{ row[key] }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No records match these filters.</p>
+            {% endif %}
+        </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
