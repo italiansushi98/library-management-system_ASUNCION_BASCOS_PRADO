@@ -19,7 +19,8 @@ def register_auth(app, get_connection):
             conn.close()
 
     def check_csrf():
-        if request.form.get("csrf") != session.get("csrf"):
+        token = session.get("csrf")
+        if not token or request.form.get("csrf") != token:
             abort(400)
 
     def login_required(view):
@@ -105,12 +106,7 @@ def register_auth(app, get_connection):
     @app.route("/search")
     @login_required
     def search():
-        return render_template("search.html")
-
-    @app.route("/dashboard")
-    @staff_faculty_admin
-    def dashboard():
-        return render_template("dashboard.html")
+        return render_template("search.html", filters=request.args)
 
     @app.route("/reports")
     @staff_faculty_admin
