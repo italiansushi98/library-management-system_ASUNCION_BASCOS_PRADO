@@ -2,47 +2,101 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Members</title>
+    <title>Borrowings</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
-    <h2>Books</h2>
-    <table id="profileTable" class="display" border="1" cellpadding="6" cellspacing="0">
-        <thead>
-            <tr>book_id, member_id, borrowed_on, due_on, returned_on, status
-                <th>book_id</th>
-                <th>member_id</th>
-                <th>borrowed_on</th>
-                <th>due_on</th>
-                <th>returned_on</th>
-                <th>status</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for br in borrowings %}
-            <tr>
-                <td>{{ br.book_id }}</td>
-                <td>{{ br.member_id }}</td>
-                <td>{{ br.borrowed_on }}</td>
-                <td>{{ br.due_on }}</td>
-                <td>{{ br.returned_on }}</td>
-                <td>{{ br.status }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="card p-4 m-4">
+        <h2 class="mb-4">Borrowing & Return Transactions</h2>
+        <div class="card p-4 mb-4">
+            <h5>New Borrowing Transaction</h5>
+            <form method="post" action="{{ url_for('create_borrowing') }}" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Book Title</label>
+                    <select name="book_id" class="form-select" required>
+                        {% for b in books %}
+                        <option value="{{ b.book_id }}">
+                            {{ b.title }} ({{ b.copies_available }}/{{ b.copies_total }} available)
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Borrower / Member</label>
+                    <select name="member_id" class="form-select" required>
+                        {% for m in members %}
+                        <option value="{{ m.member_id }}">{{ m.member_name }} ({{ m.member_no }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Borrowed On</label>
+                    <input type="date" name="borrowed_on" class="form-control" value="{{ today }}" required>
+                </div>
+                    <div class="col-md-2">
+                    <label class="form-label">Due Date</label>
+                    <input type="date" name="due_on" class="form-control" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Returned On</label>
+                    <input type="date" name="returned_on" class="form-control">
+                </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option>Borrowed</option>
+                            <option>Overdue</option>
+                            <option>Returned</option>
+                        </select>
+                </div>
+                <div class="col-md-8 d-flex align-items-end">
+                    <button type="submit" class="btn btn-dark">Save Transaction</button>
+                </div>
+            </form>
+        </div>
+        <div class="card p-4">
+            <table id="borrowingsTable" class="table table-striped w-100">
+                <thead>
+                <tr>
+                    <th>ID</th><th>Book</th><th>Member</th><th>Borrowed</th><th>Due</th><th>Returned</th><th>Status</th><th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for br in borrowings %}
+                    <tr>
+                    <td>{{ br.borrowing_id }}</td>
+                    <td>{{ br.title }}</td>
+                    <td>{{ br.member_name }} ({{ br.member_no }})</td>
+                    <td>{{ br.borrowed_on }}</td>
+                    <td>{{ br.due_on }}</td>
+                    <td>{{ br.returned_on or '-' }}</td>
+                    <td>{{ br.status }}</td>
+                    <td class="text-nowrap">
+                        {% if br.status != 'Returned' %}
+                        <form method="post" action="{{ url_for('return_borrowing') }}" class="d-inline">
+                            <input type="hidden" name="borrowing_id" value="{{ br.borrowing_id }}">
+                            <button class="btn btn-sm btn-success">Mark Returned</button>
+                        </form>
+                        {% endif %}
+                        <form method="post" action="{{ url_for('remove_borrowing', borrowing_id=br.borrowing_id) }}" class="d-inline" onsubmit="return confirm('Delete this borrowing record?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endblock %}
 
-    <script>
-        $(document).ready(function () {
-            $('#profileTable').DataTable({
-                searching: false,
-                paging: false
-            });
-        });
-    </script>
+        {% block scripts %}
+        <script>$(function () { $("#borrowingsTable").DataTable(); });</script>
+        {% endblock %}
+    </div>
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             <script>
