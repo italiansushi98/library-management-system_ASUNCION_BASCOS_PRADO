@@ -1,31 +1,17 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Home</title>
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
-<link rel="stylesheet" href="static/css/app.css"></head>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"></head>
 <body class="shell">
+{% include '_nav.html' %}
 
-<aside id="side"><a class="brand" href="home.html"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 6h6v22H5zM13 10h6v18h-6zM21.5 8l6-1.5 4 20-6 1.5zM2 31h30"/></svg>
-<span>Library</span></a>
-<a href="dashboard.html" class="">Dashboard</a>
-<a href="search.html" class="">Search</a>
-<a href="borrowings.html" class="">Transactions</a>
-<a href="reports.html" class="">Reports</a>
-<a href="books.html" class="">Books</a>
-<a href="authors.html" class="">Authors</a>
-<a href="categories.html" class="">Categories</a>
-<a href="members.html" class="">Members</a>
-</aside>
-<header><button type="button" id="menu" class="ghost">Menu</button><strong>Home</strong>
-<span class="chip">Name · role</span><a href="landing.html">Logout</a></header>
 <main>
-<h2>Welcome</h2><div class="grid"><div class="card"><h3><a href="search.html">Search</a></h3>Find books and loans.</div>
-<div class="card"><h3><a href="borrowings.html">Transactions</a></h3>Record borrowing and returns.</div>
-<div class="card"><h3><a href="reports.html">Reports</a></h3>View circulation reports.</div>
+<h2>Welcome back, {{ session['name'] }}!</h2>
+<p>Good to see you. What would you like to do today?</p>
+<div class="grid">
+<div class="card"><h3><a href="{{ url_for('search') }}">Search</a></h3>Find books and loans.</div>
+<div class="card"><h3><a href="{{ url_for('borrowings') }}">Transactions</a></h3>Record borrowing and returns.</div>
+<div class="card"><h3><a href="{{ url_for('reports') }}">Reports</a></h3>View circulation reports.</div>
 </div>
 </main>
-<dialog id="ask"><p></p><button type="button" value="no" class="ghost">Cancel</button> <button type="button" value="yes" class="danger">Delete</button></dialog>
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
-<script src="static/js/app.js"></script>
 </body></html>

@@ -1,0 +1,14 @@
+<aside>
+    <a class="brand" href="{{ url_for('home') }}">
+    <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 6h6v22H5zM13 10h6v18h-6zM21.5 8l6-1.5 4 20-6 1.5zM2 31h30"/></svg>
+    <span>Library</span></a>
+    
+    {% for page, label in [('home','Home'), ('dashboard','Dashboard'), ('search','Search'), ('borrowings','Transactions'), ('reports','Reports'), ('books','Books'), ('authors','Authors'), ('categories','Categories'), ('members','Members')] %}
+    <a href="{{ url_for(page) }}" {% if request.endpoint == page %}class="on"{% endif %}>{{ label }}</a>
+    {% endfor %}
+</aside>
+
+<header id="top"><strong>{{ {'borrowings': 'Transactions'}.get(request.endpoint, request.endpoint|title) }}</strong>
+    <span>{{ session['name'] }} · {{ session['role'] }}</span>
+    <a href="{{ url_for('logout') }}">Logout</a>
+</header>

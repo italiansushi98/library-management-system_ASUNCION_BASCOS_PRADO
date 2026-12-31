@@ -8,10 +8,12 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
-<body>
+<body class="shell">
+{% include '_nav.html' %}
     <div class="card p-4 m-4">
-        <h2>Members</h2>
         <div class="card p-4 mb-4">
             <h5>Create Member</h5>
             <form method="post" action="{{ url_for('save_member') }}" class="row g-3" id="memberForm">

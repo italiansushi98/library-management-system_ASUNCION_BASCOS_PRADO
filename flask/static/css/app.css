@@ -298,3 +298,45 @@ dialog::backdrop {
     break-inside: avoid;
   }
 }
+
+/* same taskbars on every page */
+.shell nav.navbar {
+    display: none;
+}
+
+.shell main {
+    max-width: none;
+    margin: 0;
+    padding: 1.5rem;
+    text-align: left;
+}
+
+.shell #top {
+    justify-content: flex-end;
+}
+
+.shell aside a.on {
+    background: #1e40af;
+    font-weight: 600;
+}
+
+.dataTables_wrapper input,
+.dataTables_wrapper select {
+    display: inline-block;
+    width: auto;
+}
+
+@media print {
+    .shell aside,
+    .shell #top {
+        display: none;
+    }
+
+    .shell {
+        padding-left: 0;
+    }
+}
+.shell aside a.brand { display: flex; align-items: center; gap: .5rem; font-size: 1.3rem; font-weight: 600; margin-bottom: 1rem; }
+.shell aside a.on, .shell aside a:hover { background: #ffffff14; }
+.shell form.row.g-3 { gap: 0; }
+.shell #top strong { margin-right: auto; font-size: 1.3rem; }

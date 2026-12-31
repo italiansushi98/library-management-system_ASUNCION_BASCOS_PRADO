@@ -2,59 +2,61 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Members</title>
+    <title>Transactions</title>
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
-<body>
-    <h2>Books</h2>
-    <table id="profileTable" class="display" border="1" cellpadding="6" cellspacing="0">
-        <thead>
-            <tr>book_id, member_id, borrowed_on, due_on, returned_on, status
-                <th>book_id</th>
-                <th>member_id</th>
-                <th>borrowed_on</th>
-                <th>due_on</th>
-                <th>returned_on</th>
-                <th>status</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for br in borrowings %}
-            <tr>
-                <td>{{ br.book_id }}</td>
-                <td>{{ br.member_id }}</td>
-                <td>{{ br.borrowed_on }}</td>
-                <td>{{ br.due_on }}</td>
-                <td>{{ br.returned_on }}</td>
-                <td>{{ br.status }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-
-    <script>
-        $(document).ready(function () {
-            $('#profileTable').DataTable({
-                searching: false,
-                paging: false
-            });
-        });
-    </script>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            <script>
-                {% for category, message in messages %}
-                    Swal.fire({
-                        icon: "{{ 'success' if category == 'success' else 'info' }}",
-                        title: "Admin Notice",
-                        text: "{{ message }}"
-                    });
+<body class="shell">
+{% include '_nav.html' %}
+<main>
+    <div class="card">
+        <table id="profileTable" class="display">
+            <thead>
+                <tr>
+                    <th>Book ID</th>
+                    <th>Member ID</th>
+                    <th>Borrowed On</th>
+                    <th>Due On</th>
+                    <th>Returned On</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for br in borrowings %}
+                <tr>
+                    <td>{{ br.book_id }}</td>
+                    <td>{{ br.member_id }}</td>
+                    <td>{{ br.borrowed_on }}</td>
+                    <td>{{ br.due_on }}</td>
+                    <td>{{ br.returned_on or '' }}</td>
+                    <td>{{ br.status }}</td>
+                </tr>
                 {% endfor %}
-            </script>
-        {% endif %}
-    {% endwith %}
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script>
+    $(document).ready(function () {
+        $('#profileTable').DataTable({ searching: false, paging: false });
+    });
+</script>
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <script>
+            {% for category, message in messages %}
+                Swal.fire({
+                    icon: "{{ 'success' if category == 'success' else 'info' }}",
+                    title: "Admin Notice",
+                    text: "{{ message }}"
+                });
+            {% endfor %}
+        </script>
+    {% endif %}
+{% endwith %}
 </body>
 </html>
