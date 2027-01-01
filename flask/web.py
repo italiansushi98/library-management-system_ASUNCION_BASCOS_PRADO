@@ -32,36 +32,22 @@ def catalog():
 
 @app.route("/books/create", methods=["POST"])
 def create_book():
-    isbn = (request.form.get("isbn") or "").strip() or None
-    title = (request.form.get("title") or "").strip()
+    isbn = request.form.get("isbn")
+    title = request.form.get("title")
     category_id = request.form.get("category_id")
     author_id = request.form.get("author_id")
-    year_raw = (request.form.get("publication_year") or "").strip()
-
-    try:
-        copies_total = int(request.form.get("copies_total", "0"))
-        copies_available = int(request.form.get("copies_available", "0"))
-        pub_year = int(year_raw) if year_raw else None
-    except ValueError:
-        flash("Year and copy counts must be valid numbers.", "danger")
-        return redirect(url_for("catalog"))
-
-    if not title or not category_id or not author_id:
-        flash("Title, category, and author are required.", "danger")
-        return redirect(url_for("catalog"))
-    if copies_total < 1 or copies_available < 0 or copies_available > copies_total:
-        flash("Available copies must be between 0 and total copies (minimum 1).", "danger")
-        return redirect(url_for("catalog"))
-    if pub_year is not None and (pub_year < 1000 or pub_year > date.today().year + 1):
-        flash("Publication year is out of valid range.", "danger")
-        return redirect(url_for("catalog"))
+    pub_year = int(request.form.get("publication_year"))
+    copies_total = int(request.form.get("copies_total", "0"))
+    copies_available = int(request.form.get("copies_available", "0"))
 
     conn = get_db()
     try:
         with conn.cursor() as cur:
             cur.execute(
-                "INSERT INTO books (isbn, title, category_id, author_id, publication_year, copies_total, copies_available) "
-                "VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                """
+                INSERT INTO books (isbn, title, category_id, author_id, publication_year, copies_total, copies_available)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                """,
                 (isbn, title, int(category_id), int(author_id), pub_year, copies_total, copies_available),
             )
         conn.commit()
@@ -83,31 +69,16 @@ def edit_book(book_id):
                 title = (request.form.get("title") or "").strip()
                 category_id = request.form.get("category_id")
                 author_id = request.form.get("author_id")
-                year_raw = (request.form.get("publication_year") or "").strip()
-
-                try:
-                    copies_total = int(request.form.get("copies_total", "0"))
-                    copies_available = int(request.form.get("copies_available", "0"))
-                    pub_year = int(year_raw) if year_raw else None
-                except ValueError:
-                    flash("Year and copy counts must be valid numbers.", "danger")
-                    return redirect(url_for("edit_book", book_id=book_id))
-
-                if not title or not category_id or not author_id:
-                    flash("Title, category, and author are required.", "danger")
-                    return redirect(url_for("edit_book", book_id=book_id))
-                if copies_total < 1 or copies_available < 0 or copies_available > copies_total:
-                    flash("Available copies must be between 0 and total copies (minimum 1).", "danger")
-                    return redirect(url_for("edit_book", book_id=book_id))
-                if pub_year is not None and (pub_year < 1000 or pub_year > date.today().year + 1):
-                    flash("Publication year is out of valid range.", "danger")
-                    return redirect(url_for("edit_book", book_id=book_id))
+                pub_year = int(request.form.get("publication_year"))
+                copies_total = int(request.form.get("copies_total", "0"))
+                copies_available = int(request.form.get("copies_available", "0"))
 
                 try:
                     cur.execute(
-                        "UPDATE books SET isbn=%s, title=%s, category_id=%s, author_id=%s, "
-                        "publication_year=%s, copies_total=%s, copies_available=%s "
-                        "WHERE book_id=%s",
+                        """
+                        UPDATE books SET isbn=%s, title=%s, category_id=%s, author_id=%s, publication_year=%s, copies_total=%s, copies_available=%s
+                        WHERE book_id=%s
+                        """,
                         (
                             isbn,
                             title,
@@ -129,11 +100,6 @@ def edit_book(book_id):
             cur.execute("SELECT * FROM books WHERE book_id = %s", (book_id,))
             book = cur.fetchone()
 
-            cur.execute("SELECT category_id, category_name FROM categories ORDER BY category_name")
-            categories = cur.fetchall()
-
-            cur.execute("SELECT author_id, author_name FROM authors ORDER BY author_name")
-            authors = cur.fetchall()
     finally:
         conn.close()
 
@@ -141,7 +107,7 @@ def edit_book(book_id):
         flash("Book not found.", "danger")
         return redirect(url_for("books"))
 
-    return render_template("edit_book.html", data=book, categories=categories, authors=authors)
+    return render_template("edit_book.html", data=book)
 
 @app.route("/books/<int:book_id>/delete", methods=["POST"])
 def remove_book(book_id):
@@ -164,9 +130,11 @@ def categories():
     try:
         with conn.cursor() as cur:
             cur.execute(
-                "SELECT c.category_id, c.category_name, COUNT(b.book_id) AS book_count "
-                "FROM categories c LEFT JOIN books b ON c.category_id = b.category_id "
-                "GROUP BY c.category_id, c.category_name ORDER BY c.category_name"
+                """
+                SELECT c.category_id, c.category_name, COUNT(b.book_id) AS book_count
+                FROM categories c LEFT JOIN books b ON c.category_id = b.category_id
+                GROUP BY c.category_id, c.category_name ORDER BY c.category_name
+                """
             )
             categories = cur.fetchall()
     finally:
@@ -180,9 +148,11 @@ def authors():
     try:
         with conn.cursor() as cur:
             cur.execute(
-                "SELECT a.author_id, a.author_name, COUNT(b.book_id) AS book_count "
-                "FROM authors a LEFT JOIN books b ON a.author_id = b.author_id "
-                "GROUP BY a.author_id, a.author_name ORDER BY a.author_name"
+                """
+                SELECT a.author_id, a.author_name, COUNT(b.book_id) AS book_count
+                FROM authors a LEFT JOIN books b ON a.author_id = b.author_id
+                GROUP BY a.author_id, a.author_name ORDER BY a.author_name
+                """
             )
             authors = cur.fetchall()
     finally:
@@ -190,13 +160,9 @@ def authors():
 
     return render_template("categories_authors.html", authors=authors)
 
-
 @app.route("/categories/create", methods=["POST"])
 def create_category():
-    name = (request.form.get("category_name") or "").strip()
-    if not name:
-        flash("Category name is required.", "danger")
-        return redirect(url_for("categories_authors"))
+    name = request.form.get("category_name")
 
     conn = get_db()
     try:
@@ -211,17 +177,13 @@ def create_category():
         conn.close()
     return redirect(url_for("categories_authors"))
 
-
 @app.route("/categories/<int:category_id>/edit", methods=["GET", "POST"])
 def edit_category(category_id):
     conn = get_db()
     try:
         with conn.cursor() as cur:
             if request.method == "POST":
-                name = (request.form.get("category_name") or "").strip()
-                if not name:
-                    flash("Category name is required.", "danger")
-                    return redirect(url_for("edit_category", category_id=category_id))
+                name = request.form.get("category_name")
                 try:
                     cur.execute(
                         "UPDATE categories SET category_name = %s WHERE category_id = %s",
@@ -248,7 +210,6 @@ def edit_category(category_id):
 
     return render_template("edit_category.html", data=category)
 
-
 @app.route("/categories/<int:category_id>/delete", methods=["POST"])
 def remove_category(category_id):
     conn = get_db()
@@ -264,14 +225,10 @@ def remove_category(category_id):
         conn.close()
     return redirect(url_for("categories_authors"))
 
-
 @app.route("/authors/create", methods=["POST"])
 def create_author():
-    name = (request.form.get("author_name") or "").strip()
-    if not name:
-        flash("Author name is required.", "danger")
-        return redirect(url_for("categories_authors"))
-
+    name = request.form.get("author_name")
+    
     conn = get_db()
     try:
         with conn.cursor() as cur:
@@ -289,7 +246,7 @@ def edit_author(author_id):
     try:
         with conn.cursor() as cur:
             if request.method == "POST":
-                name = (request.form.get("author_name") or "").strip()
+                name = request.form.get("author_name")
                 if not name:
                     flash("Author name is required.", "danger")
                     return redirect(url_for("edit_author", author_id=author_id))
@@ -342,18 +299,14 @@ def members():
         conn.close()
     return render_template("members.html", members=rows)
 
-
 @app.route("/members/create", methods=["POST"])
 def create_member():
-    member_no = (request.form.get("member_no") or "").strip()
-    member_name = (request.form.get("member_name") or "").strip()
-    email = (request.form.get("email") or "").strip() or None
+    member_no = request.form.get("member_no")
+    member_name = request.form.get("member_name")
+    email = request.form.get("email")
     member_type = request.form.get("member_type")
     status = request.form.get("status", "Active")
 
-    if not member_no or not member_name or member_type not in ("Student", "Faculty", "Staff"):
-        flash("Member number, name, and valid member type are required.", "danger")
-        return redirect(url_for("members"))
     if status not in ("Active", "Inactive"):
         status = "Active"
 
@@ -361,8 +314,10 @@ def create_member():
     try:
         with conn.cursor() as cur:
             cur.execute(
-                "INSERT INTO members (member_no, member_name, email, member_type, status) "
-                "VALUES (%s, %s, %s, %s, %s)",
+                """
+                INSERT INTO members (member_no, member_name, email, member_type, status)
+                VALUES (%s, %s, %s, %s, %s)
+                """,
                 (member_no, member_name, email, member_type, status),
             )
         conn.commit()
@@ -374,29 +329,27 @@ def create_member():
         conn.close()
     return redirect(url_for("members"))
 
-
 @app.route("/members/<int:member_id>/edit", methods=["GET", "POST"])
 def edit_member(member_id):
     conn = get_db()
     try:
         with conn.cursor() as cur:
             if request.method == "POST":
-                member_no = (request.form.get("member_no") or "").strip()
-                member_name = (request.form.get("member_name") or "").strip()
-                email = (request.form.get("email") or "").strip() or None
+                member_no = request.form.get("member_no")
+                member_name = request.form.get("member_name")
+                email = request.form.get("email")
                 member_type = request.form.get("member_type")
                 status = request.form.get("status", "Active")
 
-                if not member_no or not member_name or member_type not in ("Student", "Faculty", "Staff"):
-                    flash("Member number, name, and valid member type are required.", "danger")
-                    return redirect(url_for("edit_member", member_id=member_id))
                 if status not in ("Active", "Inactive"):
                     status = "Active"
 
                 try:
                     cur.execute(
-                        "UPDATE members SET member_no=%s, member_name=%s, email=%s, "
-                        "member_type=%s, status=%s WHERE member_id=%s",
+                        """
+                        UPDATE members SET member_no=%s, member_name=%s, email=%s, member_type=%s, status=%s
+                        WHERE member_id=%s
+                        """,
                         (member_no, member_name, email, member_type, status, member_id),
                     )
                     conn.commit()
@@ -439,18 +392,6 @@ def borrowings():
     try:
         with conn.cursor() as cur:
             cur.execute(
-                "SELECT book_id, title, copies_available, copies_total "
-                "FROM books ORDER BY title"
-            )
-            books = cur.fetchall()
-
-            cur.execute(
-                "SELECT member_id, member_no, member_name, status "
-                "FROM members WHERE status = 'Active' ORDER BY member_name"
-            )
-            members_list = cur.fetchall()
-
-            cur.execute(
                 "SELECT br.*, b.title, m.member_no, m.member_name "
                 "FROM borrowings br "
                 "JOIN books b ON br.book_id = b.book_id "
@@ -464,11 +405,8 @@ def borrowings():
     return render_template(
         "borrowings.html",
         borrowings=rows,
-        books=books,
-        members=members_list,
         today=date.today().isoformat(),
     )
-
 
 @app.route("/borrowings/create", methods=["POST"])
 def create_borrowing():
@@ -487,9 +425,6 @@ def create_borrowing():
         flash("Invalid date format.", "danger")
         return redirect(url_for("borrowings"))
 
-    if not book_id or not member_id or not borrowed_on or not due_on:
-        flash("Book, member, borrowed date, and due date are required.", "danger")
-        return redirect(url_for("borrowings"))
     if due_on < borrowed_on:
         flash("Due date cannot be earlier than borrowed date.", "danger")
         return redirect(url_for("borrowings"))
@@ -510,12 +445,9 @@ def create_borrowing():
                 (int(book_id),),
             )
             book = cur.fetchone()
-            if not book:
-                flash("Selected book not found.", "danger")
-                return redirect(url_for("borrowings"))
 
-            is_active_loan = status in ("Borrowed", "Overdue") and returned_on is None
-            if is_active_loan:
+            is_borrowed = status in ("Borrowed", "Overdue") and returned_on is None
+            if is_borrowed:
                 if book["copies_available"] <= 0:
                     conn.rollback()
                     flash("No available copies left for this book.", "danger")
@@ -542,7 +474,6 @@ def create_borrowing():
         conn.close()
     return redirect(url_for("borrowings"))
 
-
 @app.route("/borrowings/return", methods=["POST"])
 def return_borrowing():
     borrowing_id = request.form.get("borrowing_id")
@@ -554,9 +485,6 @@ def return_borrowing():
                 (int(borrowing_id),),
             )
             br = cur.fetchone()
-            if not br:
-                flash("Transaction not found.", "danger")
-                return redirect(url_for("borrowings"))
 
             if br["status"] == "Returned":
                 flash("This borrowing is already marked as Returned.", "info")
@@ -567,8 +495,10 @@ def return_borrowing():
                 (date.today(), int(borrowing_id)),
             )
             cur.execute(
-                "UPDATE books SET copies_available = LEAST(copies_total, copies_available + 1) "
-                "WHERE book_id = %s",
+                """
+                UPDATE books SET copies_available = LEAST(copies_total, copies_available + 1)
+                WHERE book_id = %s
+                """,
                 (br["book_id"],),
             )
         conn.commit()
@@ -579,7 +509,6 @@ def return_borrowing():
     finally:
         conn.close()
     return redirect(url_for("borrowings"))
-
 
 @app.route("/borrowings/<int:borrowing_id>/delete", methods=["POST"])
 def delete_borrowing(borrowing_id):
@@ -608,9 +537,9 @@ def delete_borrowing(borrowing_id):
         conn.close()
     return redirect(url_for("borrowings"))
 
-@app.route("/search")
+@app.route("/search_title")
 def search():
-    q = (request.args.get("q") or "").strip()
+    search = request.args.get("title_search")
     category_id = request.args.get("category_id") or ""
     member_type = request.args.get("member_type") or ""
     status = request.args.get("status") or ""
@@ -626,21 +555,19 @@ def search():
         "JOIN members m ON br.member_id = m.member_id "
         "WHERE 1=1"
     )
-    params = []
+    filter = []
 
-    if q:
-        like = f"%{q}%"
-        sql += " AND (b.title LIKE %s OR b.isbn LIKE %s OR a.author_name LIKE %s OR m.member_name LIKE %s OR m.member_no LIKE %s)"
-        params.extend([like, like, like, like, like])
+    sql += " AND (b.title LIKE %s)"
+    filter.append(search)
     if category_id:
         sql += " AND b.category_id = %s"
-        params.append(int(category_id))
+        filter.append(int(category_id))
     if member_type in ("Student", "Faculty", "Staff"):
         sql += " AND m.member_type = %s"
-        params.append(member_type)
+        filter.append(member_type)
     if status in ("Borrowed", "Returned", "Overdue"):
         sql += " AND br.status = %s"
-        params.append(status)
+        filter.append(status)
 
     sql += " ORDER BY br.borrowed_on DESC, br.borrowing_id DESC"
 
@@ -649,7 +576,7 @@ def search():
         with conn.cursor() as cur:
             cur.execute("SELECT category_id, category_name FROM categories ORDER BY category_name")
             categories = cur.fetchall()
-            cur.execute(sql, params)
+            cur.execute(sql, filter)
             results = cur.fetchall()
     finally:
         conn.close()
@@ -658,5 +585,158 @@ def search():
         "search.html",
         results=results,
         categories=categories,
-        filters={"q": q, "category_id": category_id, "member_type": member_type, "status": status},
+        filters={"search": search, "category_id": category_id, "member_type": member_type, "status": status},
+    )
+
+@app.route("/search_isbn")
+def search():
+    search = request.args.get("isbn_search")
+    category_id = request.args.get("category_id") or ""
+    member_type = request.args.get("member_type") or ""
+    status = request.args.get("status") or ""
+
+    sql = (
+        "SELECT br.borrowing_id, b.isbn, b.title, a.author_name, c.category_name, "
+        "m.member_no, m.member_name, m.member_type, br.borrowed_on, br.due_on, "
+        "br.returned_on, br.status "
+        "FROM borrowings br "
+        "JOIN books b ON br.book_id = b.book_id "
+        "JOIN authors a ON b.author_id = a.author_id "
+        "JOIN categories c ON b.category_id = c.category_id "
+        "JOIN members m ON br.member_id = m.member_id "
+        "WHERE 1=1"
+    )
+    filter = []
+
+    sql += " AND (b.isbn LIKE %s)"
+    filter.append(search)
+    if category_id:
+        sql += " AND b.category_id = %s"
+        filter.append(int(category_id))
+    if member_type in ("Student", "Faculty", "Staff"):
+        sql += " AND m.member_type = %s"
+        filter.append(member_type)
+    if status in ("Borrowed", "Returned", "Overdue"):
+        sql += " AND br.status = %s"
+        filter.append(status)
+
+    sql += " ORDER BY br.borrowed_on DESC, br.borrowing_id DESC"
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT category_id, category_name FROM categories ORDER BY category_name")
+            categories = cur.fetchall()
+            cur.execute(sql, filter)
+            results = cur.fetchall()
+    finally:
+        conn.close()
+
+    return render_template(
+        "search.html",
+        results=results,
+        categories=categories,
+        filters={"search": search, "category_id": category_id, "member_type": member_type, "status": status},
+    )
+
+@app.route("/search_author")
+def search():
+    search = request.args.get("author_search")
+    category_id = request.args.get("category_id") or ""
+    member_type = request.args.get("member_type") or ""
+    status = request.args.get("status") or ""
+
+    sql = (
+        "SELECT br.borrowing_id, b.isbn, b.title, a.author_name, c.category_name, "
+        "m.member_no, m.member_name, m.member_type, br.borrowed_on, br.due_on, "
+        "br.returned_on, br.status "
+        "FROM borrowings br "
+        "JOIN books b ON br.book_id = b.book_id "
+        "JOIN authors a ON b.author_id = a.author_id "
+        "JOIN categories c ON b.category_id = c.category_id "
+        "JOIN members m ON br.member_id = m.member_id "
+        "WHERE 1=1"
+    )
+    filter = []
+
+    sql += " AND (a.author_name LIKE %s)"
+    filter.append(search)
+    if category_id:
+        sql += " AND b.category_id = %s"
+        filter.append(int(category_id))
+    if member_type in ("Student", "Faculty", "Staff"):
+        sql += " AND m.member_type = %s"
+        filter.append(member_type)
+    if status in ("Borrowed", "Returned", "Overdue"):
+        sql += " AND br.status = %s"
+        filter.append(status)
+
+    sql += " ORDER BY br.borrowed_on DESC, br.borrowing_id DESC"
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT category_id, category_name FROM categories ORDER BY category_name")
+            categories = cur.fetchall()
+            cur.execute(sql, filter)
+            results = cur.fetchall()
+    finally:
+        conn.close()
+
+    return render_template(
+        "search.html",
+        results=results,
+        categories=categories,
+        filters={"search": search, "category_id": category_id, "member_type": member_type, "status": status},
+    )
+
+@app.route("/search_member")
+def search():
+    search = request.args.get("member_search")
+    category_id = request.args.get("category_id") or ""
+    member_type = request.args.get("member_type") or ""
+    status = request.args.get("status") or ""
+
+    sql = (
+        "SELECT br.borrowing_id, b.isbn, b.title, a.author_name, c.category_name, "
+        "m.member_no, m.member_name, m.member_type, br.borrowed_on, br.due_on, "
+        "br.returned_on, br.status "
+        "FROM borrowings br "
+        "JOIN books b ON br.book_id = b.book_id "
+        "JOIN authors a ON b.author_id = a.author_id "
+        "JOIN categories c ON b.category_id = c.category_id "
+        "JOIN members m ON br.member_id = m.member_id "
+        "WHERE 1=1"
+    )
+    filter = []
+
+    sql += " AND (m.member_name LIKE %s)"
+    filter.append(search)
+    if category_id:
+        sql += " AND b.category_id = %s"
+        filter.append(int(category_id))
+    if member_type in ("Student", "Faculty", "Staff"):
+        sql += " AND m.member_type = %s"
+        filter.append(member_type)
+    if status in ("Borrowed", "Returned", "Overdue"):
+        sql += " AND br.status = %s"
+        filter.append(status)
+
+    sql += " ORDER BY br.borrowed_on DESC, br.borrowing_id DESC"
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT category_id, category_name FROM categories ORDER BY category_name")
+            categories = cur.fetchall()
+            cur.execute(sql, filter)
+            results = cur.fetchall()
+    finally:
+        conn.close()
+
+    return render_template(
+        "search.html",
+        results=results,
+        categories=categories,
+        filters={"search": search, "category_id": category_id, "member_type": member_type, "status": status},
     )
