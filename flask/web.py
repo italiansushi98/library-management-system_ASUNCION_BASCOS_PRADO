@@ -1,4 +1,5 @@
-from flask import app, render_template, redirect, url_for, request, session, flash, date, parse_date
+from flask import app, render_template, redirect, url_for, request, session, flash
+from datetime import date, parse_date
 import pymysql, pymysql.cursors
 
 def get_db():
@@ -10,10 +11,15 @@ def get_db():
         cursorclass=pymysql.cursors.DictCursor)
 
 @app.route("/books")
-def catalog():
+def books():
     conn = get_db()
     try:
         with conn.cursor() as cur:
+            cur.execute("SELECT category_id, category_name FROM categories ORDER BY category_name")
+            categories = cur.fetchall()
+
+            cur.execute("SELECT author_id, author_name FROM authors ORDER BY author_name")
+            authors = cur.fetchall()
             cur.execute(
                 """
                 SELECT b.book_id, b.isbn, b.title, b.publication_year, b.copies_total, b.copies_available, b.category_id, b.author_id,
@@ -28,7 +34,8 @@ def catalog():
     finally:
         conn.close()
 
-    return render_template("books.html", books=books)
+    return render_template("books.html", books=books, categories=categories, authors=authors)
+    
 
 @app.route("/books/create", methods=["POST"])
 def create_book():
@@ -107,7 +114,7 @@ def edit_book(book_id):
         flash("Book not found.", "danger")
         return redirect(url_for("books"))
 
-    return render_template("edit_book.html", data=book)
+    return render_template("booksedit.html", data=book)
 
 @app.route("/books/<int:book_id>/delete", methods=["POST"])
 def remove_book(book_id):
@@ -140,7 +147,7 @@ def categories():
     finally:
         conn.close()
 
-    return render_template("categories_authors.html", categories=categories)
+    return render_template("categories.html", categories=categories)
 
 @app.route("/authors")
 def authors():
@@ -158,7 +165,7 @@ def authors():
     finally:
         conn.close()
 
-    return render_template("categories_authors.html", authors=authors)
+    return render_template("authors.html", authors=authors)
 
 @app.route("/categories/create", methods=["POST"])
 def create_category():
@@ -208,7 +215,7 @@ def edit_category(category_id):
         flash("Category not found.", "danger")
         return redirect(url_for("categories_authors"))
 
-    return render_template("edit_category.html", data=category)
+    return render_template("categoriesedit.html", data=category)
 
 @app.route("/categories/<int:category_id>/delete", methods=["POST"])
 def remove_category(category_id):
@@ -270,7 +277,7 @@ def edit_author(author_id):
         flash("Author not found.", "danger")
         return redirect(url_for("categories_authors"))
 
-    return render_template("edit_author.html", data=author)
+    return render_template("authorsedit.html", data=author)
 
 
 @app.route("/authors/<int:author_id>/delete", methods=["POST"])
@@ -368,7 +375,7 @@ def edit_member(member_id):
         flash("Member not found.", "danger")
         return redirect(url_for("members"))
 
-    return render_template("edit_member.html", data=member)
+    return render_template("membersedit.html", data=member)
 
 
 @app.route("/members/<int:member_id>/delete", methods=["POST"])
@@ -392,6 +399,18 @@ def borrowings():
     try:
         with conn.cursor() as cur:
             cur.execute(
+                "SELECT book_id, title, copies_available, copies_total "
+                "FROM books ORDER BY title"
+            )
+            books = cur.fetchall()
+
+            cur.execute(
+                "SELECT member_id, member_no, member_name, status "
+                "FROM members WHERE status = 'Active' ORDER BY member_name"
+            )
+            members_list = cur.fetchall()
+
+            cur.execute(
                 "SELECT br.*, b.title, m.member_no, m.member_name "
                 "FROM borrowings br "
                 "JOIN books b ON br.book_id = b.book_id "
@@ -403,9 +422,7 @@ def borrowings():
         conn.close()
 
     return render_template(
-        "borrowings.html",
-        borrowings=rows,
-        today=date.today().isoformat(),
+        "borrowings.html", borrowings=rows, books=books, members=members_list, today=date.today().isoformat(),
     )
 
 @app.route("/borrowings/create", methods=["POST"])
@@ -538,7 +555,7 @@ def delete_borrowing(borrowing_id):
     return redirect(url_for("borrowings"))
 
 @app.route("/search_title")
-def search():
+def search_title():
     search = request.args.get("title_search")
     category_id = request.args.get("category_id") or ""
     member_type = request.args.get("member_type") or ""
@@ -558,7 +575,7 @@ def search():
     filter = []
 
     sql += " AND (b.title LIKE %s)"
-    filter.append(search)
+    filter.append(f"%{search}%")
     if category_id:
         sql += " AND b.category_id = %s"
         filter.append(int(category_id))
@@ -589,7 +606,7 @@ def search():
     )
 
 @app.route("/search_isbn")
-def search():
+def search_isbn():
     search = request.args.get("isbn_search")
     category_id = request.args.get("category_id") or ""
     member_type = request.args.get("member_type") or ""
@@ -609,7 +626,7 @@ def search():
     filter = []
 
     sql += " AND (b.isbn LIKE %s)"
-    filter.append(search)
+    filter.append(f"%{search}%")
     if category_id:
         sql += " AND b.category_id = %s"
         filter.append(int(category_id))
@@ -640,7 +657,7 @@ def search():
     )
 
 @app.route("/search_author")
-def search():
+def search_author():
     search = request.args.get("author_search")
     category_id = request.args.get("category_id") or ""
     member_type = request.args.get("member_type") or ""
@@ -660,7 +677,7 @@ def search():
     filter = []
 
     sql += " AND (a.author_name LIKE %s)"
-    filter.append(search)
+    filter.append(f"%{search}%")
     if category_id:
         sql += " AND b.category_id = %s"
         filter.append(int(category_id))
@@ -691,7 +708,7 @@ def search():
     )
 
 @app.route("/search_member")
-def search():
+def search_member():
     search = request.args.get("member_search")
     category_id = request.args.get("category_id") or ""
     member_type = request.args.get("member_type") or ""
@@ -711,7 +728,7 @@ def search():
     filter = []
 
     sql += " AND (m.member_name LIKE %s)"
-    filter.append(search)
+    filter.append(f"%{search}%")
     if category_id:
         sql += " AND b.category_id = %s"
         filter.append(int(category_id))
