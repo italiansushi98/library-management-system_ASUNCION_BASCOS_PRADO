@@ -1,17 +1,48 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Home</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"></head>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .banner { background: #24483a; color: #fff; padding: 2rem; border-radius: 12px; margin-bottom: 1.5rem; }
+        .banner h2 { font-size: 2rem; margin: 0 0 .5rem; color: #fff; }
+        .banner p { margin: 0; opacity: .85; }
+        .shell .tile { display: block; text-decoration: none; color: #26241f; }
+        .tile span { font-size: 2.2rem; }
+        .tile h3 { margin: .75rem 0 .25rem; color: #24483a; }
+        .tile p { margin: 0; color: #6b665c; }
+    </style>
+</head>
 <body class="shell">
 {% include '_nav.html' %}
-
 <main>
-<h2>Welcome back, {{ session['name'] }}!</h2>
-<p>Good to see you. What would you like to do today?</p>
-<div class="grid">
-<div class="card"><h3><a href="{{ url_for('search') }}">Search</a></h3>Find books and loans.</div>
-<div class="card"><h3><a href="{{ url_for('borrowings') }}">Transactions</a></h3>Record borrowing and returns.</div>
-<div class="card"><h3><a href="{{ url_for('reports') }}">Reports</a></h3>View circulation reports.</div>
-</div>
+    <div class="banner">
+        <h2>Welcome back, {{ session['name'] }}! 👋</h2>
+        <p>Good to see you. What would you like to do today?</p>
+    </div>
+    <div class="grid">
+        {% for page, icon, title, text in [
+            ('dashboard', '📊', 'Dashboard', 'See the library at a glance.'),
+            ('search', '🔍', 'Search', 'Find books and loans.'),
+            ('borrowings', '🔄', 'Transactions', 'Record borrowing and returns.'),
+            ('reports', '📄', 'Reports', 'View circulation reports.')] %}
+        <a class="card tile" href="{{ url_for(page) }}">
+            <span>{{ icon }}</span>
+            <h3>{{ title }}</h3>
+            <p>{{ text }}</p>
+        </a>
+        {% endfor %}
+    </div>
 </main>
-</body></html>
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+        <script>
+            Swal.fire({ icon: "info", title: "Admin Notice", text: "{{ messages[0] }}" });
+        </script>
+    {% endif %}
+{% endwith %}
+</body>
+</html>

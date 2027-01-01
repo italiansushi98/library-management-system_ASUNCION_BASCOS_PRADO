@@ -13,61 +13,175 @@
 <body class="shell">
 {% include '_nav.html' %}
 <main>
-    <div class="card p-4 mb-4">
-        <form method="get" action="{{ url_for('search') }}" class="row g-3">
-            <div class="col-md-4">
-                <label class="form-label">Search</label>
-                <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Title, ISBN, Author, or Member">
-            </div>
-            <div class="col-md-3">
-                <label class="form-label">Category</label>
-                <select name="category_id" class="form-select">
-                    <option value="">All Categories</option>
-                    {% for c in categories %}
-                    <option value="{{ c.category_id }}" {% if filters.category_id == c.category_id|string %}selected{% endif %}>{{ c.category_name }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label">Member Type</label>
-                <select name="member_type" class="form-select">
-                    <option value="">All Types</option>
-                    {% for t in ['Student', 'Faculty', 'Staff'] %}
-                    <option value="{{ t }}" {% if filters.member_type == t %}selected{% endif %}>{{ t }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label">Borrow Status</label>
-                <select name="status" class="form-select">
-                    <option value="">All Statuses</option>
-                    {% for s in ['Borrowed', 'Returned', 'Overdue'] %}
-                    <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col-md-1 d-flex align-items-end">
-                <button class="btn btn-primary w-100 mb-3" type="submit">Go</button>
-            </div>
-        </form>
-    </div>
+        <div class="card p-4 mb-4">
+            <form method="get" action="{{ url_for('search_title') }}" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Search by Title</label>
+                    <input type="text" name="title_search" class="form-control" placeholder="Enter Title">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Category</label>
+                    <select name="category_id" class="form-select">
+                        <option value="">Categories</option>
+                        {% for c in categories %}
+                        <option value="{{ c.category_id }}" {% if filters.category_id == c.category_id|string %}selected{% endif %}>
+                            {{ c.category_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Member Type</label>
+                    <select name="member_type" class="form-select">
+                        <option value="">Member Types</option>
+                        {% for t in ['Student', 'Faculty', 'Staff'] %}
+                        <option value="{{ t }}" {% if filters.member_type == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Borrow Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">Borrow Statuses</option>
+                        {% for s in ['Borrowed', 'Returned', 'Overdue'] %}
+                        <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button class="btn btn-primary w-100" type="submit">Go</button>
+                </div>
+            </form>
+        </div>
+        <div class="card p-4 mb-4">
+            <form method="get" action="{{ url_for('search_isbn') }}" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Search by ISBN</label>
+                    <input type="text" name="isbn_search" class="form-control" placeholder="Enter ISBN">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Category</label>
+                    <select name="category_id" class="form-select">
+                        <option value="">Categories</option>
+                        {% for c in categories %}
+                        <option value="{{ c.category_id }}" {% if filters.category_id == c.category_id|string %}selected{% endif %}>
+                            {{ c.category_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Member Type</label>
+                    <select name="member_type" class="form-select">
+                        <option value="">Member Types</option>
+                        {% for t in ['Student', 'Faculty', 'Staff'] %}
+                        <option value="{{ t }}" {% if filters.member_type == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Borrow Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">Borrow Statuses</option>
+                        {% for s in ['Borrowed', 'Returned', 'Overdue'] %}
+                        <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button class="btn btn-primary w-100" type="submit">Go</button>
+                </div>
+            </form>
+        </div>
+        <div class="card p-4 mb-4">
+            <form method="get" action="{{ url_for('search_author') }}" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Search by Author</label>
+                    <input type="text" name="author_search" class="form-control" placeholder="Enter Author">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Category</label>
+                    <select name="category_id" class="form-select">
+                        <option value="">Categories</option>
+                        {% for c in categories %}
+                        <option value="{{ c.category_id }}" {% if filters.category_id == c.category_id|string %}selected{% endif %}>
+                            {{ c.category_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Member Type</label>
+                    <select name="member_type" class="form-select">
+                        <option value="">Member Types</option>
+                        {% for t in ['Student', 'Faculty', 'Staff'] %}
+                        <option value="{{ t }}" {% if filters.member_type == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Borrow Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">Borrow Statuses</option>
+                        {% for s in ['Borrowed', 'Returned', 'Overdue'] %}
+                        <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button class="btn btn-primary w-100" type="submit">Go</button>
+                </div>
+            </form>
+        </div>
+        <div class="card p-4 mb-4">
+            <form method="get" action="{{ url_for('search_member') }}" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Search by Member</label>
+                    <input type="text" name="member_search" class="form-control" placeholder="Enter Member">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Category</label>
+                    <select name="category_id" class="form-select">
+                        <option value="">Categories</option>
+                        {% for c in categories %}
+                        <option value="{{ c.category_id }}" {% if filters.category_id == c.category_id|string %}selected{% endif %}>
+                            {{ c.category_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Member Type</label>
+                    <select name="member_type" class="form-select">
+                        <option value="">Member Types</option>
+                        {% for t in ['Student', 'Faculty', 'Staff'] %}
+                        <option value="{{ t }}" {% if filters.member_type == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Borrow Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">Borrow Statuses</option>
+                        {% for s in ['Borrowed', 'Returned', 'Overdue'] %}
+                        <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button class="btn btn-primary w-100" type="submit">Go</button>
+                </div>
+            </form>
+        </div>
     <div class="card p-4">
         <div class="table-responsive">
             <table id="searchTable" class="table table-striped w-100">
                 <thead>
-                    <tr>
-                        <th>ISBN</th><th>Title</th><th>Author</th><th>Category</th><th>Member</th>
-                        <th>Type</th><th>Borrowed</th><th>Due</th><th>Returned</th><th>Status</th>
-                    </tr>
+                    <tr><th>ISBN</th><th>Title</th><th>Author</th><th>Category</th><th>Member</th><th>Type</th><th>Borrowed</th><th>Due</th><th>Returned</th><th>Status</th></tr>
                 </thead>
                 <tbody>
                     {% for r in results %}
-                    <tr>
-                        <td>{{ r.isbn }}</td><td>{{ r.title }}</td><td>{{ r.author_name }}</td>
-                        <td>{{ r.category_name }}</td><td>{{ r.member_name }}</td><td>{{ r.member_type }}</td>
-                        <td>{{ r.borrowed_on }}</td><td>{{ r.due_on }}</td><td>{{ r.returned_on or '' }}</td>
-                        <td>{{ r.status }}</td>
-                    </tr>
+                    <tr><td>{{ r.isbn }}</td><td>{{ r.title }}</td><td>{{ r.author_name }}</td><td>{{ r.category_name }}</td><td>{{ r.member_name }}</td><td>{{ r.member_type }}</td><td>{{ r.borrowed_on }}</td><td>{{ r.due_on }}</td><td>{{ r.returned_on or '' }}</td><td>{{ r.status }}</td></tr>
                     {% endfor %}
                 </tbody>
             </table>

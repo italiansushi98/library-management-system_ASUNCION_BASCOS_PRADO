@@ -8,7 +8,7 @@
     {% endfor %}
 </aside>
 
-<header id="top"><strong>{{ {'borrowings': 'Transactions'}.get(request.endpoint, request.endpoint|title) }}</strong>
+<header id="top"><strong>{{ {'borrowings': 'Transactions'}.get(request.endpoint, request.endpoint.replace('_', ' ')|title) }}</strong>
     <span>{{ session['name'] }} · {{ session['role'] }}</span>
     <a href="{{ url_for('logout') }}">Logout</a>
 </header>
