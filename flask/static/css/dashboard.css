@@ -13,3 +13,9 @@
     position: relative;
     height: 320px;
 }
+
+.card.kpi {
+    font: inherit;
+    color: inherit;
+    margin-bottom: 0;
+}
