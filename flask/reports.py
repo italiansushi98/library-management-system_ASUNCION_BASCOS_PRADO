@@ -1,12 +1,5 @@
-"""Reports page: most borrowed, unreturned and overdue books.
 
-Add to web.py, after `app`, `get_connection` and `login_required` exist:
-
-    from reports import register_reports
-    register_reports(app, get_connection, login_required)
-"""
 from datetime import date, datetime
-
 import pymysql.cursors
 from flask import current_app, flash, render_template, request
 
@@ -21,7 +14,6 @@ DETAIL_SQL = """
 DETAIL_COLUMNS = [("title", "Title"), ("member_name", "Member"),
                   ("borrowed_on", "Borrowed on"), ("due_on", "Due on")]
 
-# key: (heading, columns, SQL)
 REPORTS = {
     "most": ("Most borrowed books", [("title", "Title"), ("total", "Times borrowed")], """
         SELECT b.title, COUNT(*) AS total
@@ -33,7 +25,6 @@ REPORTS = {
     """),
     "unreturned": ("Unreturned books", DETAIL_COLUMNS,
                    DETAIL_SQL + " ORDER BY br.due_on"),
-    # Same overdue rule as the dashboard
     "overdue": ("Overdue books", DETAIL_COLUMNS,
                 DETAIL_SQL + " AND (br.due_on < CURDATE() OR br.status = 'Overdue') ORDER BY br.due_on"),
 }

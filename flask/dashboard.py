@@ -1,19 +1,8 @@
-"""Dashboard page: KPI cards and charts built from live SQL results.
 
-Add to web.py, after `app`, `get_connection` and `login_required` exist:
-
-    from dashboard import register_dashboard
-    register_dashboard(app, get_connection, login_required)
-
-get_connection() must return a NEW PyMySQL connection on each call.
-"""
 from datetime import date
-
 import pymysql.cursors
 from flask import current_app, render_template
 
-# A loan's status is worked out from its dates, so a late book counts as
-# overdue even if nobody has updated the status column.
 LOAN_STATUS_SQL = """
     SELECT CASE
                WHEN returned_on IS NOT NULL OR status = 'Returned' THEN 'Returned'
@@ -52,7 +41,6 @@ TOP_BOOKS_SQL = """
     LIMIT 10
 """
 
-# %% is a literal % because this query also takes parameters.
 MONTHLY_SQL = """
     SELECT DATE_FORMAT(borrowed_on, '%%Y-%%m') AS month, COUNT(*) AS total
     FROM borrowings
@@ -88,7 +76,6 @@ def load_dashboard(conn):
         cur.execute(TOP_BOOKS_SQL)
         top_books = to_series(cur.fetchall())
 
-        # Months with no borrowings still appear, as zero.
         months = month_starts(today)
         cur.execute(MONTHLY_SQL, (months[0], months[-1]))
         per_month = {r["month"]: int(r["total"]) for r in cur.fetchall()}
