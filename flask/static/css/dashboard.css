@@ -19,3 +19,8 @@
     color: inherit;
     margin-bottom: 0;
 }
+
+main .row {
+    gap: 0;
+    align-items: stretch;
+}

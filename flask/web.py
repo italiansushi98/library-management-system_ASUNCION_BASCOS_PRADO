@@ -1,8 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from werkzeug.security import check_password_hash
 import pymysql
-from dashboard import register_dashboard
-from reports import register_reports
 from datetime import date
 
 app = Flask(__name__)
@@ -83,8 +81,116 @@ def logout():
     session.clear()
     return redirect(url_for('landing'))
 
-register_dashboard(app, get_db_connection, login_required)
-register_reports(app, get_db_connection, login_required)
+# ---------- Dashboard ----------
+@app.route('/dashboard')
+@login_required
+def dashboard():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""SELECT
+            (SELECT COUNT(*) FROM books) AS titles,
+            (SELECT COALESCE(SUM(copies_available), 0) FROM books) AS copies,
+            (SELECT COUNT(*) FROM books WHERE copies_available > 0) AS available,
+            (SELECT COUNT(*) FROM members WHERE status = 'Active') AS active,
+            (SELECT COUNT(*) FROM borrowings
+                WHERE returned_on IS NOT NULL OR status = 'Returned') AS returned,
+            (SELECT COUNT(*) FROM borrowings
+                WHERE returned_on IS NULL AND status <> 'Returned'
+                AND (due_on < CURDATE() OR status = 'Overdue')) AS overdue,
+            (SELECT COUNT(*) FROM users) AS users""")
+        row = cursor.fetchone()
+
+        cursor.execute("""SELECT c.category_name AS label, COUNT(b.book_id) AS total
+            FROM categories c LEFT JOIN books b ON b.category_id = c.category_id
+            GROUP BY c.category_id, c.category_name""")
+        categories = cursor.fetchall()
+
+        cursor.execute("""SELECT CASE
+                WHEN returned_on IS NOT NULL OR status = 'Returned' THEN 'Returned'
+                WHEN due_on < CURDATE() OR status = 'Overdue' THEN 'Overdue'
+                ELSE 'Borrowed'
+            END AS label, COUNT(*) AS total
+            FROM borrowings GROUP BY label""")
+        statuses = cursor.fetchall()
+
+        cursor.execute("""SELECT b.title AS label, COUNT(*) AS total
+            FROM borrowings br JOIN books b ON b.book_id = br.book_id
+            GROUP BY b.book_id, b.title ORDER BY total DESC LIMIT 10""")
+        top_books = cursor.fetchall()
+
+        cursor.execute("""SELECT DATE_FORMAT(borrowed_on, '%Y-%m') AS label, COUNT(*) AS total
+            FROM borrowings WHERE borrowed_on > CURDATE() - INTERVAL 1 YEAR
+            GROUP BY label ORDER BY label""")
+        monthly = cursor.fetchall()
+    finally:
+        cursor.close()
+        conn.close()
+
+    kpis = {
+        'Book titles': row['titles'],
+        'Available copies': row['copies'],
+        'Titles available': row['available'],
+        'Active members': row['active'],
+        'Returned loans': row['returned'],
+        'Overdue loans': row['overdue'],
+        'Registered users': row['users']
+    }
+    return render_template('dashboard.html', kpis=kpis, categories=categories,
+                           statuses=statuses, top_books=top_books, monthly=monthly)
+
+# ---------- Reports ----------
+@app.route('/reports')
+@login_required
+def reports():
+    kind = request.args.get('type', 'most')
+    # dates arrive as YYYY-MM-DD; use a very wide range when left blank
+    start = request.args.get('from') or '1000-01-01'
+    end = request.args.get('to') or '9999-12-31'
+    if start > end:
+        flash('The From date must not be after the To date.', 'error')
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        if kind == 'unreturned':
+            title = 'Unreturned books'
+            headers = ['Title', 'Member', 'Borrowed on', 'Due on']
+            cursor.execute("""SELECT b.title, m.member_name, br.borrowed_on, br.due_on
+                FROM borrowings br
+                JOIN books b ON b.book_id = br.book_id
+                JOIN members m ON m.member_id = br.member_id
+                WHERE br.returned_on IS NULL AND br.status <> 'Returned'
+                AND br.borrowed_on BETWEEN %s AND %s
+                ORDER BY br.due_on""", (start, end))
+        elif kind == 'overdue':
+            title = 'Overdue books'
+            headers = ['Title', 'Member', 'Borrowed on', 'Due on']
+            cursor.execute("""SELECT b.title, m.member_name, br.borrowed_on, br.due_on
+                FROM borrowings br
+                JOIN books b ON b.book_id = br.book_id
+                JOIN members m ON m.member_id = br.member_id
+                WHERE br.returned_on IS NULL AND br.status <> 'Returned'
+                AND (br.due_on < CURDATE() OR br.status = 'Overdue')
+                AND br.borrowed_on BETWEEN %s AND %s
+                ORDER BY br.due_on""", (start, end))
+        else:
+            title = 'Most borrowed books'
+            headers = ['Title', 'Times borrowed']
+            cursor.execute("""SELECT b.title, COUNT(*) AS total
+                FROM borrowings br JOIN books b ON b.book_id = br.book_id
+                WHERE br.borrowed_on BETWEEN %s AND %s
+                GROUP BY b.book_id, b.title ORDER BY total DESC""", (start, end))
+        rows = cursor.fetchall()
+
+        cursor.execute("SELECT NOW() AS generated")
+        generated = cursor.fetchone()['generated']
+    finally:
+        cursor.close()
+        conn.close()
+
+    return render_template('reports.html', kind=kind, title=title, headers=headers,
+                           rows=rows, generated=generated)
 # @login_required
 # def books():
 #     return render_template('books.html')

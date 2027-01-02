@@ -124,21 +124,5 @@ def register_dashboard(app, get_connection, login_required):
                                nav_endpoints=set(current_app.view_functions))
 
 
-if __name__ == "__main__":
-    # Local preview only, with NO login check. The real app uses web.py.
-    import os
-
-    from flask import Flask
-
-    def preview_connection():
-        return pymysql.connect(
-            host=os.environ.get("DB_HOST", "localhost"),
-            port=int(os.environ.get("DB_PORT", "3306")),
-            user=os.environ.get("DB_USER", "root"),
-            password=os.environ.get("DB_PASSWORD", ""),
-            database=os.environ.get("DB_NAME", "library_management_db"),
-        )
-
-    preview = Flask(__name__)
-    register_dashboard(preview, preview_connection, lambda view: view)
-    preview.run(host="127.0.0.1", port=5000)
+if __name__ == '__main__':
+    app.run(debug=True, port=5010)

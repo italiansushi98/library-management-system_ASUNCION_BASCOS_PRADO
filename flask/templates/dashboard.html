@@ -6,92 +6,61 @@
     <title>Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/dashboard.css') }}" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
 </head>
-<body class="bg-light shell">
+<body class="shell">
 {% include '_nav.html' %}
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container-fluid px-4">
-            <span class="navbar-brand">Library Management</span>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="mainNav">
-                <ul class="navbar-nav me-auto">
-                    {# A link shows up only once its route exists in web.py #}
-                    {% for endpoint, label in [('dashboard', 'Dashboard'), ('books', 'Books'), ('authors', 'Authors'),
-                                               ('categories', 'Categories'), ('members', 'Members'),
-                                               ('borrowings', 'Borrowings'), ('search', 'Search'), ('reports', 'Reports')] %}
-                        {% if endpoint in nav_endpoints %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == endpoint %}active{% endif %}" href="{{ url_for(endpoint) }}">{{ label }}</a>
-                        </li>
-                        {% endif %}
-                    {% endfor %}
-                </ul>
-                {% if session.get('name') %}
-                <span class="navbar-text me-3">{{ session.get('name') }}{% if session.get('role') %} ({{ session.get('role') }}){% endif %}</span>
-                {% endif %}
-                {% if 'logout' in nav_endpoints %}
-                <a class="btn btn-outline-light btn-sm" href="{{ url_for('logout') }}">Logout</a>
-                {% endif %}
-            </div>
-        </div>
-    </nav>
-
     <main class="container-fluid p-4">
-
         <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
-            {% for label, key in [('Book titles', 'total_titles'), ('Available copies', 'available_copies'),
-                                  ('Titles available', 'available_titles'), ('Active members', 'active_members'),
-                                  ('Returned loans', 'returned_books'), ('Overdue loans', 'overdue_books'),
-                                  ('Registered users', 'registered_users')] %}
+            {% for label, value in kpis.items() %}
             <div class="col">
-                <div class="card kpi h-100 p-3 {% if key == 'overdue_books' and kpis[key] %}kpi-alert{% endif %}">
+                <div class="card kpi h-100 p-3 {% if label == 'Overdue loans' and value > 0 %}kpi-alert{% endif %}">
                     <div class="text-secondary small">{{ label }}</div>
-                    <div class="kpi-value">{{ '{:,}'.format(kpis[key]) }}</div>
+                    <div class="kpi-value">{{ value }}</div>
                 </div>
             </div>
             {% endfor %}
         </div>
 
         <div class="row g-3">
-            {% for key, title, column in [('categories', 'Books by category', 'Titles'),
-                                          ('status', 'Borrowings by status', 'Borrowings'),
-                                          ('topBooks', 'Top 10 most borrowed titles', 'Times borrowed'),
-                                          ('monthly', 'Monthly borrowing trend (last 12 months)', 'Borrowings')] %}
-            <div class="col-12 col-lg-6">
-                <div class="card h-100 p-3">
-                    <h5>{{ title }}</h5>
-                    {% if charts[key]['values']|sum %}
-                    <div class="chart-box">
-                        <canvas id="{{ key }}Chart" role="img" aria-label="{{ title }}"></canvas>
-                    </div>
-                    <details class="mt-2 small">
-                        <summary>View as table</summary>
-                        <table class="table table-sm mb-0">
-                            <thead><tr><th>Name</th><th class="text-end">{{ column }}</th></tr></thead>
-                            <tbody>
-                                {% for name in charts[key]['labels'] %}
-                                <tr><td>{{ name }}</td><td class="text-end">{{ charts[key]['values'][loop.index0] }}</td></tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </details>
-                    {% else %}
-                    <p class="text-secondary m-auto py-5">No data yet.</p>
-                    {% endif %}
-                </div>
-            </div>
-            {% endfor %}
+            <div class="col-12 col-lg-6"><div class="card p-3">
+                <h5>Books by category</h5>
+                <div class="chart-box"><canvas id="categoriesChart"></canvas></div>
+            </div></div>
+            <div class="col-12 col-lg-6"><div class="card p-3">
+                <h5>Borrowings by status</h5>
+                <div class="chart-box"><canvas id="statusChart"></canvas></div>
+            </div></div>
+            <div class="col-12 col-lg-6"><div class="card p-3">
+                <h5>Top 10 most borrowed titles</h5>
+                <div class="chart-box"><canvas id="topBooksChart"></canvas></div>
+            </div></div>
+            <div class="col-12 col-lg-6"><div class="card p-3">
+                <h5>Monthly borrowing trend</h5>
+                <div class="chart-box"><canvas id="monthlyChart"></canvas></div>
+            </div></div>
         </div>
     </main>
 
-    <script type="application/json" id="dashboardData">{{ charts|tojson }}</script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // SQL results passed from Flask
+        const categories = {{ categories|tojson }};
+        const statuses = {{ statuses|tojson }};
+        const topBooks = {{ top_books|tojson }};
+        const monthly = {{ monthly|tojson }};
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script type="application/json" id="flashMessages">{{ get_flashed_messages(with_categories=true)|tojson }}</script>
     <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <script>
+            Swal.fire({
+                icon: "{{ 'success' if category == 'success' else 'info' }}",
+                title: "{{ message }}"
+            });
+        </script>
+        {% endfor %}
+    {% endwith %}
 </body>
 </html>
